@@ -224,7 +224,7 @@ const fmt = n => (Number.isInteger(n) ? String(n) : n.toFixed(1)).replace('.', '
 const SALT = 'notacao-2ano-2026';
 // ---- envio automático para a planilha da professora ----
 // Cole entre as aspas o link do "App da Web" do Google Apps Script (termina em /exec):
-const URL_PLANILHA = '';
+const URL_PLANILHA = 'https://script.google.com/macros/s/AKfycbwAWXOVaNRM9PSGq68Sek2MYjRtdargl0Q56vbBicSklPGTogmi7t5duWZGDkgMg29c/exec';
 async function enviar(d){
   if(!URL_PLANILHA) return false;
   try{
