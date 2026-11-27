@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prova de Notação Musical</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+/* VOICE everyday, sala de aula: folha de prova limpa
+   IDEA a folha de prova de teoria musical, com pautas impressas
+   PICTURE cada questão tem sua pauta desenhada grande
+   COLOUR papel branco, tinta preta, azul caneta, vermelho de correção
+   TYPE Archivo 800 + Atkinson Hyperlegible, Noto Music para símbolos
+   LAYOUT coluna única de questões; barra fixa com progresso */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--paper:light-dark(#ffffff,#1a1d20);--ink:light-dark(#111418,#eef0f2);--soft:light-dark(#5b636b,#a8b0b8);--line:light-dark(#d5d9de,#353a40);--staff:light-dark(#1b1f24,#d9dde2);--blue:light-dark(#1f4fd1,#7ea2ff);--bluebg:light-dark(#eaf0ff,#1c2745);--red:light-dark(#c8102e,#ff6b7d);--green:light-dark(#11793f,#5fd38f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-block:32px 96px}
+h1{font:800 clamp(30px,5vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:700 22px/1.2 Archivo,sans-serif;margin:0 0 12px}
+.sub{color:var(--soft);margin:0 0 24px}
+.head{border-bottom:3px solid var(--ink);padding-bottom:18px;margin-bottom:24px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0 20px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
+input,select{font:16px "Atkinson Hyperlegible",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.btn{font:700 17px Archivo,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:13px 22px;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--red);font-weight:700;margin:8px 0 0}
+.rules{margin:0;padding-left:20px;color:var(--soft)}
+.q{border-top:1px solid var(--line);padding:26px 0 22px}
+.qn{display:flex;gap:12px;align-items:baseline;margin-bottom:12px}
+.num{font:800 28px/1 Archivo,sans-serif;color:var(--blue);min-width:1.6em}
+.qt{font-weight:700;font-size:18px}
+.pts{color:var(--soft);font-size:14px;white-space:nowrap;margin-left:auto}
+.fig{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:8px;display:flex;justify-content:center}
+.fig svg{width:100%;max-width:460px;height:auto;display:block}
+.fig .big{font:72px/1.3 "Noto Music",serif;padding:4px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;min-height:52px}
+.opt:hover{border-color:var(--blue)}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.opt:has(input:checked){border-color:var(--blue);background:var(--bluebg)}
+.opt .l{font:700 15px Archivo,sans-serif;color:var(--soft);flex:none}
+.sym{font:30px/1 "Noto Music",serif;width:1.1em;text-align:center;flex:none}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px;display:flex;align-items:center;gap:14px;font-size:15px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+.who{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.confirm{border:2px solid var(--blue);border-radius:10px;padding:18px;margin-top:16px;background:var(--bluebg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.result{text-align:left}
+.grade{font:800 clamp(88px,22vw,150px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:8px 0}
+.grade small{font-size:.3em;color:var(--soft);letter-spacing:0}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 20px}
+.meta dt{color:var(--soft)}
+.meta dd{margin:0;font-weight:700}
+.code{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:var(--bluebg);border:1px dashed var(--blue);border-radius:8px;padding:12px;overflow-wrap:anywhere;user-select:all}
+.note{color:var(--soft);font-size:15px}
+textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-family:Archivo,sans-serif;font-size:14px}
+td.n{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bad{color:var(--red)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);border-radius:20px;padding:6px 14px;background:transparent;color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gq{border-top:1px solid var(--line);padding:18px 0 6px}
+.gq .mk{margin-left:auto;font:800 26px/1 Archivo,sans-serif;flex:none}
+.gq.ok .mk{color:var(--green)}
+.gq.no .mk{color:var(--red)}
+.ga{margin:0 0 10px}
+.envio{font-weight:700;margin:0 0 12px}
+.envio.ok{color:var(--green)}
+.envio.no{color:var(--red)}
+.why{border-left:4px solid var(--line);padding:4px 0 4px 12px}
+.why.ok{border-color:var(--green)}
+.why.no{border-color:var(--red)}
+.foot{margin-top:28px;font-size:14px;color:var(--soft)}
+.foot a{color:var(--soft)}
+@media(max-width:600px){body{font-size:16px}.pts{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<section id="vStart">
+  <div class="head">
+    <h1>Prova de Notação Musical</h1>
+    <p class="sub">Música · 2º ano do Ensino Médio · 10 questões, 3 pontos cada, total 30</p>
+  </div>
+  <div class="card">
+    <h2>Antes de começar</h2>
+    <ul class="rules">
+      <li>Preencha seus dados com atenção. A nota vai para o SUAP com eles.</li>
+      <li>Responda todas as questões e clique em <b>Entregar prova</b>.</li>
+      <li>Depois de entregar, não dá para mudar as respostas.</li>
+      <li>No fim, mostre a tela com a nota para a professora.</li>
+    </ul>
+    <form id="fStart" novalidate>
+      <div class="fields">
+        <label class="f">Nome completo<input id="iNome" autocomplete="name" required></label>
+        <label class="f">Matrícula<input id="iMat" inputmode="numeric" required></label>
+        <label class="f">Turma<select id="iTurma" required><option value="">Escolha</option><option>2º A</option><option>2º B</option><option>2º C</option><option>2º D</option><option>2º E</option><option>2º F</option><option>PROFESSORA</option></select></label>
+      </div>
+      <button class="btn" type="submit">Começar a prova</button>
+      <p class="err" id="eStart" hidden></p>
+    </form>
+  </div>
+  <p class="foot">Quer revisar antes? <a href="https://claude.ai/artifact/RWCXYGSNZL639HME8SExyH" target="_blank" rel="noopener">Material de estudo Ritmo em Casa</a></p>
+</section>
+
+<section id="vProva" hidden>
+  <div class="bar"><span class="who" id="who"></span><div class="track"><i id="prog"></i></div><span id="cnt" style="white-space:nowrap">0 de 10</span></div>
+  <div class="head" style="margin-bottom:0">
+    <h1>Prova de Notação Musical</h1>
+    <p class="sub" style="margin:0">Marque uma alternativa em cada questão.</p>
+  </div>
+  <form id="fProva" novalidate>
+    <div id="qs"></div>
+    <div style="border-top:1px solid var(--line);padding-top:22px">
+      <button class="btn" type="submit">Entregar prova</button>
+      <div class="confirm" id="conf" hidden>
+        <b id="confTxt"></b>
+        <div class="row"><button class="btn" type="button" id="bSim">Sim, entregar</button><button class="btn ghost" type="button" id="bNao">Voltar e revisar</button></div>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section id="vRes" hidden>
+  <div class="head">
+    <h1>Prova entregue</h1>
+    <p class="sub" style="margin:0">Mostre esta tela para a professora.</p>
+  </div>
+  <div class="result card">
+    <div class="note">Sua nota</div>
+    <div class="grade" id="grade"></div>
+    <p class="envio" id="envio" aria-live="polite"></p>
+    <div class="row" id="reenvioRow" hidden style="margin:0 0 14px"><button class="btn" type="button" id="bReenviar">Tentar enviar de novo</button></div>
+    <dl class="meta" id="meta"></dl>
+    <div class="note" style="margin-bottom:6px">Comprovante (guarde; só precisa mandar se a professora pedir):</div>
+    <div class="code" id="code"></div>
+    <div class="row"><button class="btn ghost" type="button" id="bCopy">Copiar comprovante</button><span class="note" id="copied" aria-live="polite"></span></div>
+  </div>
+  <h2 style="margin-top:28px">Gabarito</h2>
+  <div id="gab"></div>
+</section>
+
+<section id="vProf" hidden>
+  <div class="head">
+    <h1>Notas da prova</h1>
+    <p class="sub" style="margin:0">Cole os comprovantes dos alunos, um por linha ou todos juntos. A página recalcula cada nota a partir das respostas, então nota editada à mão não passa.</p>
+  </div>
+  <textarea id="tCodes" placeholder="NM1.xxxxx.xxxx"></textarea>
+  <div class="row"><button class="btn" type="button" id="bLer">Ler comprovantes</button><button class="btn ghost" type="button" id="bLimpar">Limpar</button></div>
+  <div id="profOut" style="margin-top:20px"></div>
+  <p class="foot"><a href="#">Voltar para a prova</a></p>
+</section>
+
+</div>
+
+<script>
+{
+const MOSTRAR_GABARITO = true; // false = o aluno vê só a nota no fim
+const G = c => String.fromCodePoint(c);
+const SYM = {sb:G(0x1D15D),mi:G(0x1D15E),se:G(0x1D15F),co:G(0x1D160),sc:G(0x1D161),pSe:G(0x1D13D),gclef:G(0x1D11E),fclef:G(0x1D122)};
+
+// ---- desenho da pauta (clave de sol: 0 = Mi da 1ª linha; cada passo = linha/espaço) ----
+const TOP = 30, SP = 10; // y da 5ª linha, distância entre linhas
+const yOf = s => TOP + 4*SP - s*SP/2;
+function staff(w, inner, clef = 'g'){
+  let s = `<svg viewBox="0 0 ${w} 110" role="img" aria-label="pauta musical">`;
+  for(let i=0;i<5;i++) s += `<line x1="6" x2="${w-6}" y1="${TOP+i*SP}" y2="${TOP+i*SP}" stroke="var(--staff)" stroke-width="1.3"/>`;
+  s += `<line x1="${w-6}" x2="${w-6}" y1="${TOP}" y2="${TOP+4*SP}" stroke="var(--staff)" stroke-width="1.6"/>`;
+  if(clef==='g') s += `<text x="12" y="${yOf(2)+SP}" font-family="Noto Music" font-size="${SP*4}" fill="var(--staff)">${SYM.gclef}</text>`;
+  return s + inner + '</svg>';
+}
+function note(x, st, kind='se'){ // kind: se (cheia), mi (vazada com haste), sb (vazada sem haste)
+  const y = yOf(st); let s = '';
+  for(let l=-2; l>=st; l-=2) s += `<line x1="${x-11}" x2="${x+11}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="var(--staff)" stroke-width="1.3"/>`;
+  for(let l=10; l<=st; l+=2) s += `<line x1="${x-11}" x2="${x+11}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="var(--staff)" stroke-width="1.3"/>`;
+  const fill = kind==='se' ? 'var(--staff)' : 'none';
+  s += `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.6" transform="rotate(-22 ${x} ${y})" fill="${fill}" stroke="var(--staff)" stroke-width="1.8"/>`;
+  if(kind!=='sb'){ const up = st < 4; s += up ? `<line x1="${x+5.9}" x2="${x+5.9}" y1="${y-1}" y2="${y-34}" stroke="var(--staff)" stroke-width="1.4"/>` : `<line x1="${x-5.9}" x2="${x-5.9}" y1="${y+1}" y2="${y+34}" stroke="var(--staff)" stroke-width="1.4"/>`; }
+  return s;
+}
+const tsig = (x,a,b) => `<text x="${x}" y="${yOf(6)+7}" font-family="Archivo" font-weight="800" font-size="21" text-anchor="middle" fill="var(--staff)">${a}</text><text x="${x}" y="${yOf(2)+7}" font-family="Archivo" font-weight="800" font-size="21" text-anchor="middle" fill="var(--staff)">${b}</text>`;
+const big = t => `<div class="big">${t}</div>`;
+
+// ---- questões: a primeira alternativa (índice 0) é sempre a correta; a ordem é embaralhada para cada aluno ----
+const Q = [
+ {t:'Quantos tempos tem cada compasso em 3/4?', fig:()=>staff(200,tsig(70,3,4)), o:['3 tempos','4 tempos','7 tempos','1 tempo'], x:['Em 3/4 cada compasso tem 3 tempos: conta-se 1, 2, 3 | 1, 2, 3. É o número que fica em cima.','O 4 fica embaixo e não é a quantidade de tempos: 3/4 tem 3 tempos por compasso.','Não se somam os dois números. 3/4 tem 3 tempos por compasso.','1 tempo é o valor de uma semínima, não o tamanho do compasso.']},
+ {t:'No compasso 4/4, quantos tempos vale a mínima?', fig:()=>big(SYM.mi), o:['2 tempos','1 tempo','4 tempos','1/2 tempo'], x:['Em 4/4 a semínima vale 1 tempo, e a mínima vale o dobro dela: 2 tempos.','Quem vale 1 tempo em 4/4 é a semínima. A mínima é o dobro.','4 tempos é a semibreve.','1/2 tempo é a colcheia.']},
+ {t:'Uma semibreve vale o mesmo que quantas semínimas?', fig:()=>big(SYM.sb+' = ? '+SYM.se), o:['4','2','8','1'], x:['A semibreve vale 4 tempos e a semínima vale 1 tempo (em 4/4). Cabem 4 semínimas numa semibreve.','2 é quantas mínimas cabem numa semibreve.','8 é quantas colcheias cabem numa semibreve.','A semínima é bem menor que a semibreve; cabe mais de uma.']},
+ {t:'Que pausa é esta?', fig:()=>big(G(0x1D13E)), o:['Pausa de colcheia','Pausa de semínima','Pausa de semicolcheia','Pausa de mínima'], x:['Parece um 7 com uma bolinha: é a pausa de colcheia (meio tempo de silêncio em 4/4).','A pausa de semínima é o zigue-zague que parece um raio.','A pausa de semicolcheia tem duas bolinhas, esta tem só uma.','A pausa de mínima é um retângulo sentado em cima da 3ª linha.']},
+ {t:'Este compasso 4/4 está incompleto. Qual figura completa o lugar do “?”', fig:()=>staff(330,tsig(64,4,4)+note(130,3,'mi')+note(195,3,'se')+`<text x="262" y="${yOf(4)+10}" font-family="Archivo" font-weight="800" font-size="30" text-anchor="middle" fill="var(--blue)">?</text>`), o:['Semínima','Mínima','Semibreve','Colcheia'], s:[SYM.se,SYM.mi,SYM.sb,SYM.co], x:['Mínima (2) + semínima (1) = 3 tempos. Falta 1 tempo: a semínima.','2 + 1 + 2 = 5 tempos, passa do 4/4.','2 + 1 + 4 = 7 tempos, passa muito.','2 + 1 + 1/2 = 3 e meio, ainda falta meio tempo.']},
+ {t:'Este compasso 3/4 está incompleto. Qual figura completa o lugar do “?”', fig:()=>staff(300,tsig(64,3,4)+note(130,3,'se')+`<text x="215" y="${yOf(4)+10}" font-family="Archivo" font-weight="800" font-size="30" text-anchor="middle" fill="var(--blue)">?</text>`), o:['Mínima','Semínima','Semibreve','Colcheia'], s:[SYM.mi,SYM.se,SYM.sb,SYM.co], x:['Em 3/4 a semínima vale 1. Falta 2 tempos para chegar a 3: a mínima.','1 + 1 = 2 tempos, ainda falta 1.','1 + 4 = 5 tempos, passa do 3/4.','1 + 1/2 = 1 e meio, ainda falta.']},
+ {t:'Na clave de sol, qual é o nome desta nota?', fig:()=>staff(200,note(130,2)), o:['Sol','Lá','Mi','Fá'], x:['A barriga da clave de sol fica centralizada na 2ª linha e dá a ela o nome Sol. A nota está nessa linha.','Lá é o 2º espaço, logo acima.','Mi é a 1ª linha, a de baixo.','Fá é o 1º espaço, logo abaixo.']},
+ {t:'Na clave de sol, qual é o nome desta nota?', fig:()=>staff(200,note(130,5)), o:['Dó','Si','Ré','Lá'], x:['A nota está no 3º espaço. Espaços de baixo para cima: Fá, Lá, Dó, Mi.','Si é a 3ª linha, logo abaixo.','Ré é a 4ª linha, logo acima.','Lá é o 2º espaço.']},
+ {t:'Na clave de sol, qual é o nome desta nota?', fig:()=>staff(200,note(130,8)), o:['Fá','Mi','Sol','Ré'], x:['A nota está na 5ª linha, a de cima. Linhas: Mi, Sol, Si, Ré, Fá.','Mi é o 4º espaço, logo abaixo.','Sol fica acima da pauta, logo acima do Fá.','Ré é a 4ª linha.']},
+ {t:'Na clave de sol, leia as notas da esquerda para a direita:', fig:()=>staff(330,note(110,0)+note(165,2)+note(220,4)+note(275,6)), o:['Mi, Sol, Si, Ré','Fá, Lá, Dó, Mi','Ré, Fá, Lá, Dó','Mi, Fá, Sol, Lá'], x:['As notas estão nas linhas 1, 2, 3 e 4: Mi, Sol, Si, Ré (o Sol é a linha da barriga da clave).','Fá, Lá, Dó, Mi são os espaços. Estas notas estão nas linhas.','A primeira nota está na 1ª linha (Mi), não embaixo da pauta (Ré).','Essa sequência anda de nota vizinha em nota vizinha; aqui as notas pulam de linha em linha.']},
+];
+const N = Q.length;
+
+// ---- utilidades ----
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(str){ let h = 2166136261; for(const ch of str){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function rng(seed){ let s = (seed % 2147483646) + 1; return () => (s = s*16807 % 2147483647) / 2147483647; }
+const fmt = n => (Number.isInteger(n) ? String(n) : n.toFixed(1)).replace('.', ',');
+const SALT = 'notacao-2ano-2026';
+// ---- envio automático para a planilha da professora ----
+// Cole entre as aspas o link do "App da Web" do Google Apps Script (termina em /exec):
+const URL_PLANILHA = '';
+async function enviar(d){
+  if(!URL_PLANILHA) return false;
+  try{
+    await fetch(URL_PLANILHA, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({nome:d.nome, mat:d.mat, turma:d.turma, ans:d.ans, ts:d.ts, code:makeCode(d)})});
+    return true;
+  }catch(e){ return false; }
+}
+async function enviarEMostrar(d){
+  const el = $('envio'); el.className = 'envio'; el.textContent = 'Enviando sua prova para a professora...'; $('reenvioRow').hidden = true;
+  const ok = await enviar(d);
+  if(ok){ d.enviado = true; store.set('prova-feita-' + d.mat, d); el.className = 'envio ok'; el.textContent = '✓ Prova enviada para a professora.'; }
+  else { el.className = 'envio no'; el.textContent = 'A prova não foi enviada (sem internet?). Clique em "Tentar enviar de novo". Se não der, copie o comprovante abaixo e mande para a professora.'; $('reenvioRow').hidden = false; }
+}
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)));
+const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+function grade(ans){ const ok = ans.filter(a => a === 0).length; return {ok, nota: ok*3}; }
+function makeCode(d){ const body = [d.nome, d.mat, d.turma, d.ans.map(a => a<0?'x':a).join(''), d.ts].join('\t'); const enc = b64e(body); return 'NM1.' + enc + '.' + hash(SALT+enc).toString(36); }
+function readCode(c){
+  const m = c.trim().match(/^NM1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/); if(!m) return null;
+  const ok = hash(SALT+m[1]).toString(36) === m[2];
+  try{ const [nome, mat, turma, a, ts] = b64d(m[1]).split('\t'); const ans = [...a].map(x => x==='x'?-1:+x); return {nome, mat, turma, ans, ts:+ts, valid: ok && ans.length===N}; }catch(e){ return null; }
+}
+
+// ---- views ----
+let aluno = null, order = [];
+function show(v){ for(const id of ['vStart','vProva','vRes','vProf']) $(id).hidden = id !== v; window.scrollTo(0,0); }
+
+function renderProva(){
+  const r = rng(hash(aluno.nome.toLowerCase() + aluno.mat));
+  order = Q.map(q => { const idx = q.o.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [idx[i],idx[j]] = [idx[j],idx[i]]; } return idx; });
+  $('qs').innerHTML = Q.map((q,qi) => `<div class="q" id="q${qi}"><div class="qn"><span class="num">${qi+1}</span><span class="qt">${q.t}</span><span class="pts">3 pontos</span></div><div class="fig">${q.fig()}</div><div class="opts">${order[qi].map((oi,k) => `<label class="opt"><input type="radio" name="r${qi}" value="${oi}"><span class="l">${'abcd'[k]})</span>${q.s?`<span class="sym" aria-hidden="true">${q.s[oi]}</span>`:''}<span>${q.o[oi]}</span></label>`).join('')}</div></div>`).join('');
+  $('who').textContent = aluno.nome + ' · ' + aluno.turma;
+  const saved = store.get('prova-rasc-' + aluno.mat);
+  if(saved) saved.forEach((v,qi) => { if(v>=0){ const el = document.querySelector(`input[name=r${qi}][value="${v}"]`); if(el) el.checked = true; } });
+  progress();
+}
+const answers = () => Q.map((_,qi) => { const el = document.querySelector(`input[name=r${qi}]:checked`); return el ? +el.value : -1; });
+function progress(){ const a = answers(), n = a.filter(x => x>=0).length; $('cnt').textContent = `${n} de ${N}`; $('prog').style.width = (n/N*100)+'%'; if(aluno) store.set('prova-rasc-'+aluno.mat, a); }
+
+function renderRes(d){
+  const g = grade(d.ans);
+  $('grade').innerHTML = `${fmt(g.nota)}<small> / 30</small>`;
+  const when = new Date(d.ts).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'});
+  $('meta').innerHTML = [['Nome',d.nome],['Matrícula',d.mat],['Turma',d.turma],['Acertos',`${g.ok} de ${N}`],['Entregue em',when]].map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('code').textContent = makeCode(d);
+  $('gab').innerHTML = MOSTRAR_GABARITO ? Q.map((q,i) => { const a = d.ans[i], ok = a === 0; return `<div class="gq ${ok?'ok':'no'}"><div class="qn"><span class="num">${i+1}</span><span class="qt">${q.t}</span><span class="mk">${ok?'✓':'✗'}</span></div><div class="fig">${q.fig()}</div><p class="ga">${ok?'':`Sua resposta: <b>${a<0?'em branco':q.o[a]}</b><br>`}Resposta certa: <b>${q.o[0]}</b></p>${!ok && a>=0 && q.x ? `<p class="ga why no"><b>Por que a sua está errada:</b> ${q.x[a]}</p>` : ''}${q.x ? `<p class="ga why ok"><b>${ok?'Por que está certa':'Por que a certa é essa'}:</b> ${q.x[0]}</p>` : ''}</div>`; }).join('') : '';
+  $('gab').previousElementSibling.hidden = !MOSTRAR_GABARITO;
+  show('vRes');
+  if(d.enviado){ $('envio').className = 'envio ok'; $('envio').textContent = '✓ Prova enviada para a professora.'; $('reenvioRow').hidden = true; }
+  else enviarEMostrar(d);
+}
+
+$('fStart').addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('iNome').value.trim().replace(/\s+/g,' '), mat = $('iMat').value.trim(), turma = $('iTurma').value;
+  const prof = turma === 'PROFESSORA';
+  if((!prof && nome.split(' ').length < 2) || !nome || !mat || !turma){ $('eStart').textContent = 'Preencha nome completo, matrícula e turma.'; $('eStart').hidden = false; return; }
+  $('eStart').hidden = true;
+  aluno = {nome, mat, turma};
+  const done = store.get('prova-feita-' + mat);
+  if(done){ renderRes(done); return; }
+  renderProva(); show('vProva');
+});
+$('qs').addEventListener('change', () => { progress(); $('conf').hidden = true; });
+$('fProva').addEventListener('submit', e => {
+  e.preventDefault();
+  const falta = answers().map((a,i) => a<0 ? i+1 : 0).filter(Boolean);
+  $('confTxt').textContent = falta.length ? `Faltam ${falta.length === 1 ? 'a questão' : 'as questões'} ${falta.join(', ')}. Questão em branco vale zero. Entregar mesmo assim?` : 'Tudo respondido. Entregar a prova agora? Depois não dá para mudar.';
+  $('conf').hidden = false; $('conf').scrollIntoView({block:'center'});
+});
+$('bNao').addEventListener('click', () => { $('conf').hidden = true; });
+$('bSim').addEventListener('click', () => {
+  const d = {...aluno, ans: answers(), ts: Date.now()};
+  store.set('prova-feita-' + aluno.mat, d);
+  store.set('prova-rasc-' + aluno.mat, null);
+  renderRes(d);
+});
+$('bReenviar').addEventListener('click', () => { const d = store.get('prova-feita-' + aluno.mat); if(d) enviarEMostrar(d); });
+$('bCopy').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText($('code').textContent); $('copied').textContent = 'Copiado.'; }
+  catch(e){ $('copied').textContent = 'Não deu para copiar. Selecione o código e copie.'; }
+});
+
+// ---- área da professora ----
+let rows = [], filtro = 'Todas';
+function renderProf(){
+  if(!rows.length){ $('profOut').innerHTML = '<p class="note">Nenhum comprovante lido ainda.</p>'; return; }
+  const turmas = ['Todas', ...[...new Set(rows.map(r => r.turma))].sort()];
+  const vis = rows.filter(r => filtro==='Todas' || r.turma===filtro);
+  const media = vis.length ? vis.reduce((s,r)=>s+r.nota,0)/vis.length : 0;
+  $('profOut').innerHTML = `<div class="tabs">${turmas.map(t => `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t===filtro}">${esc(t)}</button>`).join('')}</div>
+  <p class="note">${vis.length} aluno(s) · média ${fmt(media)}</p>
+  <div class="scroll"><table><thead><tr><th>Nome</th><th>Matrícula</th><th>Turma</th><th>Nota</th></tr></thead><tbody>${vis.map(r => `<tr><td>${esc(r.nome)}${r.valid?'':' <span class="bad">(comprovante alterado)</span>'}</td><td>${esc(r.mat)}</td><td>${esc(r.turma)}</td><td class="n ${r.valid?'':'bad'}">${fmt(r.nota)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="btn ghost" type="button" id="bCopyT">Copiar tabela</button><span class="note" id="copiedT" aria-live="polite"></span></div>`;
+}
+$('bLer').addEventListener('click', () => {
+  const found = $('tCodes').value.match(/NM1\.[A-Za-z0-9_-]+\.[a-z0-9]+/g) || [];
+  const byMat = new Map(rows.map(r => [r.mat, r]));
+  for(const c of found){ const d = readCode(c); if(!d) continue; d.nota = grade(d.ans).nota; const prev = byMat.get(d.mat); if(!prev || d.ts < prev.ts) byMat.set(d.mat, d); }
+  rows = [...byMat.values()].sort((a,b) => a.turma.localeCompare(b.turma) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  store.set('prova-prof', rows); renderProf();
+});
+$('bLimpar').addEventListener('click', () => { rows = []; $('tCodes').value = ''; store.set('prova-prof', []); renderProf(); });
+$('profOut').addEventListener('click', async e => {
+  const t = e.target.closest('[data-t]'); if(t){ filtro = t.dataset.t; renderProf(); return; }
+  if(e.target.id === 'bCopyT'){
+    const vis = rows.filter(r => filtro==='Todas' || r.turma===filtro);
+    const txt = ['Nome\tMatrícula\tTurma\tNota', ...vis.map(r => [r.nome, r.mat, r.turma, fmt(r.nota)].join('\t'))].join('\n');
+    try{ await navigator.clipboard.writeText(txt); $('copiedT').textContent = 'Copiado. Cole numa planilha.'; }catch(err){ $('copiedT').textContent = 'Não deu para copiar.'; }
+  }
+});
+
+function route(){
+  if(location.hash === '#professora'){ rows = store.get('prova-prof') || []; renderProf(); show('vProf'); }
+  else if(!$('vProf').hidden){ show('vStart'); }
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+
+</body>
+</html>
