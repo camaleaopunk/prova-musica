@@ -112,7 +112,6 @@ td.n{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
     <form id="fStart" novalidate>
       <div class="fields">
         <label class="f">Nome completo<input id="iNome" autocomplete="name" required></label>
-        <label class="f">Matrícula<input id="iMat" inputmode="numeric" required></label>
         <label class="f">Turma<select id="iTurma" required><option value="">Escolha</option><option>2º A</option><option>2º B</option><option>2º C</option><option>2º D</option><option>2º E</option><option>2º F</option><option>PROFESSORA</option></select></label>
       </div>
       <button class="btn" type="submit">Começar a prova</button>
@@ -270,7 +269,7 @@ function renderRes(d){
   const g = grade(d.ans);
   $('grade').innerHTML = `${fmt(g.nota)}<small> / 30</small>`;
   const when = new Date(d.ts).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'});
-  $('meta').innerHTML = [['Nome',d.nome],['Matrícula',d.mat],['Turma',d.turma],['Acertos',`${g.ok} de ${N}`],['Entregue em',when]].map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('meta').innerHTML = [['Nome',d.nome],['Turma',d.turma],['Acertos',`${g.ok} de ${N}`],['Entregue em',when]].map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   $('code').textContent = makeCode(d);
   $('gab').innerHTML = MOSTRAR_GABARITO ? Q.map((q,i) => { const a = d.ans[i], ok = a === 0; return `<div class="gq ${ok?'ok':'no'}"><div class="qn"><span class="num">${i+1}</span><span class="qt">${q.t}</span><span class="mk">${ok?'✓':'✗'}</span></div><div class="fig">${q.fig()}</div><p class="ga">${ok?'':`Sua resposta: <b>${a<0?'em branco':q.o[a]}</b><br>`}Resposta certa: <b>${q.o[0]}</b></p>${!ok && a>=0 && q.x ? `<p class="ga why no"><b>Por que a sua está errada:</b> ${q.x[a]}</p>` : ''}${q.x ? `<p class="ga why ok"><b>${ok?'Por que está certa':'Por que a certa é essa'}:</b> ${q.x[0]}</p>` : ''}</div>`; }).join('') : '';
   $('gab').previousElementSibling.hidden = !MOSTRAR_GABARITO;
@@ -281,9 +280,11 @@ function renderRes(d){
 
 $('fStart').addEventListener('submit', e => {
   e.preventDefault();
-  const nome = $('iNome').value.trim().replace(/\s+/g,' '), mat = $('iMat').value.trim(), turma = $('iTurma').value;
+  const nome = $('iNome').value.trim().replace(/\s+/g,' '), turma = $('iTurma').value;
+  // sem matrícula: o aluno é identificado por nome + turma (mesmo campo "mat" que a planilha já usa)
+  const mat = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'') + ' - ' + turma;
   const prof = turma === 'PROFESSORA';
-  if((!prof && nome.split(' ').length < 2) || !nome || !mat || !turma){ $('eStart').textContent = 'Preencha nome completo, matrícula e turma.'; $('eStart').hidden = false; return; }
+  if((!prof && nome.split(' ').length < 2) || !nome || !turma){ $('eStart').textContent = 'Preencha nome completo e turma.'; $('eStart').hidden = false; return; }
   $('eStart').hidden = true;
   aluno = {nome, mat, turma};
   const done = store.get('prova-feita-' + mat);
@@ -319,7 +320,7 @@ function renderProf(){
   const media = vis.length ? vis.reduce((s,r)=>s+r.nota,0)/vis.length : 0;
   $('profOut').innerHTML = `<div class="tabs">${turmas.map(t => `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t===filtro}">${esc(t)}</button>`).join('')}</div>
   <p class="note">${vis.length} aluno(s) · média ${fmt(media)}</p>
-  <div class="scroll"><table><thead><tr><th>Nome</th><th>Matrícula</th><th>Turma</th><th>Nota</th></tr></thead><tbody>${vis.map(r => `<tr><td>${esc(r.nome)}${r.valid?'':' <span class="bad">(comprovante alterado)</span>'}</td><td>${esc(r.mat)}</td><td>${esc(r.turma)}</td><td class="n ${r.valid?'':'bad'}">${fmt(r.nota)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Nome</th><th>Turma</th><th>Nota</th></tr></thead><tbody>${vis.map(r => `<tr><td>${esc(r.nome)}${r.valid?'':' <span class="bad">(comprovante alterado)</span>'}</td><td>${esc(r.turma)}</td><td class="n ${r.valid?'':'bad'}">${fmt(r.nota)}</td></tr>`).join('')}</tbody></table></div>
   <div class="row"><button class="btn ghost" type="button" id="bCopyT">Copiar tabela</button><span class="note" id="copiedT" aria-live="polite"></span></div>`;
 }
 $('bLer').addEventListener('click', () => {
@@ -334,7 +335,7 @@ $('profOut').addEventListener('click', async e => {
   const t = e.target.closest('[data-t]'); if(t){ filtro = t.dataset.t; renderProf(); return; }
   if(e.target.id === 'bCopyT'){
     const vis = rows.filter(r => filtro==='Todas' || r.turma===filtro);
-    const txt = ['Nome\tMatrícula\tTurma\tNota', ...vis.map(r => [r.nome, r.mat, r.turma, fmt(r.nota)].join('\t'))].join('\n');
+    const txt = ['Nome\tTurma\tNota', ...vis.map(r => [r.nome, r.turma, fmt(r.nota)].join('\t'))].join('\n');
     try{ await navigator.clipboard.writeText(txt); $('copiedT').textContent = 'Copiado. Cole numa planilha.'; }catch(err){ $('copiedT').textContent = 'Não deu para copiar.'; }
   }
 });
